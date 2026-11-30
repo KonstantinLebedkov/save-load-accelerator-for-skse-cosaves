@@ -1,0 +1,1 @@
+<fomod><Name>Fix - SLACK (Startup crash fix)</Name><Author>EvilCreator</Author><Version MachineVersion="1.1.0">1.1.0</Version><Description>Fixes a startup plugin handle lookup error in S.L.A.C.K. 1.5.2 for Skyrim 1.7.104 / SKSE 2.3.1. Requires the original S.L.A.C.K. mod.</Description><Website>https://www.nexusmods.com/skyrimspecialedition/mods/201184</Website></fomod>

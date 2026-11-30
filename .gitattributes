@@ -1,0 +1,3 @@
+release/package/fomod/*.xml -text
+release/package/vortex_override_instructions.json -text
+release/package/fomod/header.png binary

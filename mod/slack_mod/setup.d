@@ -909,26 +909,40 @@ pragma(inline, false)
 void hijackProvisionOfSKSE64ProviderWhenLoadingSKSEPlugin (ulong rcx, ulong rdx, ulong r8, ulong r9) nothrow @nogc
 {
 	SKSE64Provider* provider = global.addressOf.globalSKSE64Provider;
+	SpecialPlugin currentSpecialPlugin = SpecialPlugin.none;
 
 	static if (observingPluginFileNameViaCall)
 	{
 		DLLPlugin* pluginBeingLoaded = cast(DLLPlugin*) rdx;
-		SpecialPlugin currentSpecialPlugin = global.currentSpecialPluginBeingLoaded;
+		currentSpecialPlugin = global.currentSpecialPluginBeingLoaded;
 	}
 	else
 	{
 		static if (expectedSKSE64Version >= 0x02_02_007_0)
 		{
-			DLLPluginIndex biasedIndexOfPluginBeingLoaded = *global.addressOf.indexOfSKSEPluginBeingLoaded;
-			DLLPlugin* pluginBeingLoaded = (cast(DLLPluginIndex) (biasedIndexOfPluginBeingLoaded - 1)).dllPlugin;
+			DLLPluginIndex handleOfPluginBeingLoaded = *global.addressOf.indexOfSKSEPluginBeingLoaded;
+			DLLPlugin* pluginBeingLoaded = null;
+			auto plugins = global.addressOf.loadedSKSEPlugins;
+			for (size_t i = 0; i < plugins.size; ++i)
+			{
+				DLLPlugin* candidate = plugins.base + i;
+				if (candidate.index == handleOfPluginBeingLoaded)
+				{
+					pluginBeingLoaded = candidate;
+					break;
+				}
+			}
 		}
 		else
 		{
 			DLLPlugin* pluginBeingLoaded = *global.addressOf.sksePluginBeingLoaded;
 		}
 
-		const(std_string)* dllName = &pluginBeingLoaded.filePath;
-		SpecialPlugin currentSpecialPlugin = specialPluginFromDLLFileName(dllName.base, dllName.size);
+		if (pluginBeingLoaded != null)
+		{
+			const(std_string)* dllName = &pluginBeingLoaded.filePath;
+			currentSpecialPlugin = specialPluginFromDLLFileName(dllName.base, dllName.size);
+		}
 	}
 
 	final switch (currentSpecialPlugin)
